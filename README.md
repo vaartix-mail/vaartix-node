@@ -1,6 +1,6 @@
 # vaartix
 
-[![npm](https://img.shields.io/npm/v/vaartix)](https://www.npmjs.com/package/vaartix) [![CI](https://github.com/vaartix-mail/vaartix-node/actions/workflows/ci.yml/badge.svg)](https://github.com/vaartix-mail/vaartix-node/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![npm](https://img.shields.io/npm/v/vaartix)](https://www.npmjs.com/package/vaartix) [![CI](https://github.com/vaartix-mail/vaartix-node/actions/workflows/ci.yml/badge.svg)](https://github.com/vaartix-mail/vaartix-node/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/vaartix-mail/vaartix-node/blob/main/LICENSE)
 
 Official Node.js SDK for [Vaartix](https://vaartix.com), the email API for Indian developers.
 
