@@ -296,3 +296,296 @@ export interface WebhookDelivery {
   createdAt: string;
   payload: WebhookPayload;
 }
+
+/* ---------- Marketing: contacts, segments, topics, templates, broadcasts ---------- */
+
+/** Paging for lists that can be long: `before` is the last id of the previous page. */
+export interface PageOptions {
+  limit?: number;
+  before?: string;
+}
+
+export interface Page<T> {
+  data: T[];
+  hasMore: boolean;
+}
+
+export type Subscription = 'opt_in' | 'opt_out';
+
+export interface TopicChoice {
+  id: string;
+  subscription: Subscription;
+}
+
+export interface ContactConsent {
+  id: string;
+  method: 'api' | 'dashboard' | 'csv_import';
+  confirmedAt: string;
+}
+
+export interface Contact {
+  id: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  properties: Record<string, string | number | null>;
+  unsubscribed: boolean;
+  unsubscribedAt: string | null;
+  /** The consent confirmation the contact was added under. */
+  consent: ContactConsent | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateContactOptions {
+  email: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  properties?: Record<string, string | number | null>;
+  unsubscribed?: boolean;
+  segmentIds?: string[];
+  topics?: TopicChoice[];
+  /**
+   * Your confirmation that this person gave you permission to email them. Required: Vaartix
+   * stores it, with the time, as the record of consent.
+   */
+  consent: true;
+}
+
+export interface UpdateContactOptions {
+  firstName?: string | null;
+  lastName?: string | null;
+  properties?: Record<string, string | number | null>;
+  unsubscribed?: boolean;
+}
+
+export interface ListContactsOptions extends PageOptions {
+  segmentId?: string;
+  /** Matches the email address or name. */
+  search?: string;
+}
+
+export interface SegmentRef {
+  id: string;
+  name: string;
+  createdAt: string;
+}
+
+export interface Segment extends SegmentRef {
+  contactCount: number;
+}
+
+export interface Topic {
+  id: string;
+  name: string;
+  description: string | null;
+  defaultSubscription: Subscription;
+  visibility: 'public' | 'private';
+  createdAt: string;
+}
+
+/** A topic with one contact's choice, or the topic's default if they made none. */
+export interface ContactTopic {
+  id: string;
+  name: string;
+  description: string | null;
+  visibility: 'public' | 'private';
+  defaultSubscription: Subscription;
+  subscription: Subscription;
+}
+
+export interface CreateTopicOptions {
+  name: string;
+  description?: string | null;
+  defaultSubscription?: Subscription;
+  visibility?: 'public' | 'private';
+}
+
+export interface UpdateTopicOptions {
+  name?: string;
+  description?: string | null;
+  visibility?: 'public' | 'private';
+}
+
+export interface ContactProperty {
+  id: string;
+  key: string;
+  type: 'string' | 'number';
+  fallbackValue: string | number | null;
+  createdAt: string;
+}
+
+export interface CreateContactPropertyOptions {
+  /** Lowercase letters, digits and underscores, starting with a letter, e.g. `city`. */
+  key: string;
+  type: 'string' | 'number';
+  fallbackValue?: string | number | null;
+}
+
+export interface CreateContactImportOptions {
+  /** The CSV file's contents, with an `email` column. */
+  csv: string;
+  segmentId?: string | null;
+  /** Your confirmation that everyone in the file gave you permission to email them. */
+  consent: { confirmed: true };
+}
+
+export interface ContactImport {
+  id: string;
+  status: 'completed';
+  total: number;
+  created: number;
+  updated: number;
+  skipped: number;
+  /** The first problem rows, by line number in the file. */
+  errors: { line: number; message: string }[];
+  segmentId: string | null;
+  /** The consent confirmation: who confirmed it, the wording shown and when. */
+  consent: {
+    method: string;
+    statement: string;
+    statementVersion: string;
+    confirmedAt: string;
+  };
+  createdAt: string;
+}
+
+export interface Suppression {
+  id: string;
+  email: string;
+  reason: string;
+  sourceEmailId: string | null;
+  createdAt: string;
+}
+
+export interface SuppressionStatus {
+  email: string;
+  suppressed: boolean;
+  reason: string | null;
+  /** `team` for your own list, `global` for Vaartix's. */
+  scope: 'team' | 'global' | null;
+  createdAt: string | null;
+}
+
+export interface TemplateVariable {
+  key: string;
+  type?: 'string' | 'number';
+  fallbackValue?: string | number | null;
+}
+
+export interface TemplateContentOptions {
+  from?: string | null;
+  replyTo?: string | string[];
+  subject?: string | null;
+  html?: string | null;
+  text?: string | null;
+  /**
+   * A React Email element. The SDK renders it to `html` (and `text`, unless you pass one) before
+   * the request. Needs `@react-email/render` installed. Vaartix never runs your components.
+   */
+  react?: unknown;
+}
+
+export interface CreateTemplateOptions extends TemplateContentOptions {
+  name: string;
+  variables?: TemplateVariable[] | null;
+}
+
+export interface UpdateTemplateOptions extends TemplateContentOptions {
+  name?: string;
+  variables?: TemplateVariable[] | null;
+}
+
+export interface Template {
+  id: string;
+  name: string;
+  status: 'draft' | 'published';
+  from: string | null;
+  replyTo: string[];
+  subject: string | null;
+  html: string | null;
+  text: string | null;
+  variables: Required<TemplateVariable>[];
+  publishedAt: string | null;
+  /** The version sends use. */
+  publishedVersion: number | null;
+  hasUnpublishedChanges: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TemplateVersionSummary {
+  version: number;
+  subject: string | null;
+  /** Whether sends use this version now. */
+  current: boolean;
+  restoredFrom: number | null;
+  publishedAt: string;
+  /** Who published it in the dashboard; null for an API key. */
+  publishedBy: string | null;
+}
+
+export interface TemplateVersion extends TemplateVersionSummary {
+  from: string | null;
+  replyTo: string[];
+  html: string | null;
+  text: string | null;
+  variables: Required<TemplateVariable>[];
+}
+
+export interface BroadcastContentOptions extends TemplateContentOptions {
+  segmentId?: string | null;
+  topicId?: string | null;
+  previewText?: string | null;
+}
+
+export interface CreateBroadcastOptions extends BroadcastContentOptions {
+  name: string;
+  /** Start from this template's published version. Fields you pass win. */
+  templateId?: string;
+}
+
+export interface UpdateBroadcastOptions extends BroadcastContentOptions {
+  name?: string;
+}
+
+export type BroadcastStatus = 'draft' | 'scheduled' | 'sending' | 'sent' | 'canceled' | 'failed';
+
+export interface Broadcast {
+  id: string;
+  name: string;
+  segmentId: string | null;
+  topicId: string | null;
+  from: string | null;
+  replyTo: string[];
+  subject: string | null;
+  previewText: string | null;
+  html: string | null;
+  text: string | null;
+  templateId: string | null;
+  templateVersion: number | null;
+  status: BroadcastStatus;
+  scheduledAt: string | null;
+  startedAt: string | null;
+  sentAt: string | null;
+  recipients: number;
+  skipped: number;
+  error: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BroadcastStats {
+  recipients: number;
+  skipped: number;
+  sent: number;
+  delivered: number;
+  bounced: number;
+  complained: number;
+  suppressed: number;
+  failed: number;
+  opened: number;
+  clicked: number;
+  unsubscribed: number;
+  links: { url: string; clicks: number }[];
+}
