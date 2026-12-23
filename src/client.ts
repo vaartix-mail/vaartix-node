@@ -219,7 +219,6 @@ class Emails {
         domainId: options.domainId,
         since: isoTime(options.since),
         until: isoTime(options.until),
-        traffic: options.traffic,
       })}`,
     );
   }

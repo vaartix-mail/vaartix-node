@@ -115,9 +115,6 @@ export interface UpdateDomainOptions {
   clickTracking?: boolean;
 }
 
-/** How an email was sent: as marketing or as transactional mail. */
-export type EmailTraffic = 'marketing' | 'transactional';
-
 /**
  * A point in time for `since` and `until`: a `Date`, a date such as `'2026-12-01'` (midnight UTC),
  * or an ISO 8601 time with `Z` or an offset, such as `'2026-12-01T09:30:00+05:30'`. A time with
@@ -150,8 +147,6 @@ export interface ListEmailsOptions {
   since?: DateFilter;
   /** Only emails created before this time (exclusive). */
   until?: DateFilter;
-  /** Only marketing or only transactional emails. */
-  traffic?: EmailTraffic;
 }
 
 export interface ListEmailsResponse {

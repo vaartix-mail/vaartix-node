@@ -33,11 +33,11 @@ await vaartix.emails.send({ ...email }, { idempotencyKey: `welcome-${user.id}` }
 const { data } = await vaartix.emails.send({ ...email, scheduledAt: '2026-11-01T09:00:00+05:30' });
 await vaartix.emails.cancel(data!.id);
 
-// Find emails: filter by tag (`name` or `name:value`), domain, date range, traffic, status and more.
+// Find emails: filter by tag (`name` or `name:value`), domain, date range, status and more.
 // Dates are `YYYY-MM-DD`, an ISO time with `Z` or an offset, or a `Date`. `since` is inclusive,
 // `until` exclusive. Page with `before` and the same filters.
-const page = await vaartix.emails.list({ tag: 'plan:pro', since: '2026-12-01', traffic: 'transactional' });
-const next = await vaartix.emails.list({ tag: 'plan:pro', since: '2026-12-01', traffic: 'transactional', before: page.data?.data.at(-1)?.id });
+const page = await vaartix.emails.list({ tag: 'plan:pro', since: '2026-12-01' });
+const next = await vaartix.emails.list({ tag: 'plan:pro', since: '2026-12-01', before: page.data?.data.at(-1)?.id });
 
 // Up to 100 emails in one request.
 await vaartix.batch.send([email1, email2]);

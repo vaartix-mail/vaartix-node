@@ -4,9 +4,8 @@
 
 - `emails.list()` filters: `tag` (`'name'` or `'name:value'`), `domainId`, `since` and `until`
   (`YYYY-MM-DD`, an ISO 8601 time with `Z` or an offset, or a `Date`; `since` inclusive, `until`
-  exclusive) and `traffic` (`'marketing' | 'transactional'`, typed as `EmailTraffic`). Also the
-  already-live `status`, `search`, `days` and `apiKeyId`, which the SDK didn't expose before.
-  Filters combine, and paging with `before` keeps them.
+  exclusive). Also the already-live `status`, `search`, `days` and `apiKeyId`, which the SDK
+  didn't expose before. Filters combine, and paging with `before` keeps them.
 
 ## 0.4.1
 
