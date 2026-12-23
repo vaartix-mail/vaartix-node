@@ -206,11 +206,22 @@ class Emails {
 
   /** Recent emails, newest first. Needs a full-access key. */
   list(options: ListEmailsOptions = {}) {
-    const query = new URLSearchParams();
-    if (options.limit) query.set('limit', String(options.limit));
-    if (options.before) query.set('before', options.before);
-    const qs = query.toString();
-    return this.#client.request<ListEmailsResponse>('GET', `/emails${qs ? `?${qs}` : ''}`);
+    return this.#client.request<ListEmailsResponse>(
+      'GET',
+      `/emails${query({
+        limit: options.limit,
+        before: options.before,
+        status: options.status,
+        search: options.search,
+        days: options.days,
+        apiKeyId: options.apiKeyId,
+        tag: options.tag,
+        domainId: options.domainId,
+        since: isoTime(options.since),
+        until: isoTime(options.until),
+        traffic: options.traffic,
+      })}`,
+    );
   }
 
   /** Cancel a scheduled email before it is sent. Needs a full-access key. */
@@ -316,6 +327,11 @@ class Webhooks {
 }
 
 const seg = encodeURIComponent;
+
+/** A `Date` as an ISO 8601 UTC time (`...Z`); strings are sent as given. */
+function isoTime(value: Date | string | undefined): string | undefined {
+  return value instanceof Date ? value.toISOString() : value;
+}
 
 /** A query string from the options that are set, e.g. `?limit=50&search=a+b`. */
 function query(options: Record<string, string | number | undefined | null>): string {
