@@ -75,6 +75,48 @@ describe('Vaartix SDK', () => {
     expect(calls[1]?.[0]).toBe('https://api.example.test/emails?limit=5&before=em_9');
   });
 
+  it('filters the email list by tag, domain, date range and more', async () => {
+    const fetch = mockFetch(200, { data: [], hasMore: false });
+    const vaartix = new Vaartix('vx_test', { fetch, baseUrl: 'https://api.example.test' });
+    await vaartix.emails.list({
+      limit: 50,
+      before: 'em_9',
+      status: 'bounced',
+      search: 'order 42',
+      days: 7,
+      apiKeyId: 'key_1',
+      tag: 'plan:pro tier',
+      domainId: 'dom_1',
+      since: '2026-12-01',
+      until: '2026-12-08T00:00:00+05:30',
+    });
+    await vaartix.emails.list({
+      since: new Date(Date.UTC(2026, 11, 1, 9, 30)),
+      until: new Date(Date.UTC(2026, 11, 2)),
+    });
+    await vaartix.emails.list({ tag: 'welcome' });
+    const urls = (fetch.mock.calls as unknown as [string][]).map(([url]) => new URL(url));
+    expect(urls[0]?.pathname).toBe('/emails');
+    expect(Object.fromEntries(urls[0]?.searchParams ?? [])).toEqual({
+      limit: '50',
+      before: 'em_9',
+      status: 'bounced',
+      search: 'order 42',
+      days: '7',
+      apiKeyId: 'key_1',
+      tag: 'plan:pro tier',
+      domainId: 'dom_1',
+      since: '2026-12-01',
+      until: '2026-12-08T00:00:00+05:30',
+    });
+    expect(urls[0]?.search).toContain('tag=plan%3Apro+tier');
+    expect(urls[0]?.search).toContain('until=2026-12-08T00%3A00%3A00%2B05%3A30');
+    expect(urls[1]?.search).toBe(
+      '?since=2026-12-01T09%3A30%3A00.000Z&until=2026-12-02T00%3A00%3A00.000Z',
+    );
+    expect(urls[2]?.search).toBe('?tag=welcome');
+  });
+
   it('sends tracking settings and leaves them out when not given', async () => {
     const fetch = mockFetch(200, { id: 'em_1' });
     const vaartix = new Vaartix('vx_test', { fetch });

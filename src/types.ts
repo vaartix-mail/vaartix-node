@@ -115,11 +115,38 @@ export interface UpdateDomainOptions {
   clickTracking?: boolean;
 }
 
+/**
+ * A point in time for `since` and `until`: a `Date`, a date such as `'2026-12-01'` (midnight UTC),
+ * or an ISO 8601 time with `Z` or an offset, such as `'2026-12-01T09:30:00+05:30'`. A time with
+ * no zone is refused by the API.
+ */
+export type DateFilter = Date | string;
+
+/** Filters combine with each other. When paging, pass the same filters with `before`. */
 export interface ListEmailsOptions {
   /** 1 to 100, default 20. */
   limit?: number;
   /** Return emails older than this email ID (for paging). */
   before?: string;
+  /** Only emails with this status. */
+  status?: EmailStatus;
+  /** Matches recipient, sender or subject text (up to 200 characters). */
+  search?: string;
+  /** Only emails from the last 1 to 365 days. */
+  days?: number;
+  /** Only emails sent with this API key ID. */
+  apiKeyId?: string;
+  /**
+   * Only emails with this tag: `'name'` matches any value, `'name:value'` an exact value. Only
+   * the first colon separates the name from the value.
+   */
+  tag?: string;
+  /** Only emails sent from this domain ID. Another team's ID returns an empty list. */
+  domainId?: string;
+  /** Only emails created at or after this time (inclusive). */
+  since?: DateFilter;
+  /** Only emails created before this time (exclusive). */
+  until?: DateFilter;
 }
 
 export interface ListEmailsResponse {
